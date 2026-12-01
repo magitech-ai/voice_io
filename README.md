@@ -1,3 +1,21 @@
+<p align="center">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/magitech-ai/.github/main/brand/collateral/readme-banner-dark.svg"
+    />
+    <source
+      media="(prefers-color-scheme: light)"
+      srcset="https://raw.githubusercontent.com/magitech-ai/.github/main/brand/collateral/readme-banner-light.svg"
+    />
+    <img
+      alt="Magitech"
+      src="https://raw.githubusercontent.com/magitech-ai/.github/main/brand/collateral/readme-banner-light.svg"
+      width="100%"
+    />
+  </picture>
+</p>
+
 # `voice_io`
 
 An offline, CPU-only bidirectional **Speech-to-Text (`SpeechToText`)** and **Text-to-Speech (`TextToSpeech`)** SDK and CLI designed to wire directly into AI agents. Runs fast on standard x86_64/ARM CPUs with **no GPU and no PyTorch required**, managed with Astral `uv`.
