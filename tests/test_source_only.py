@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from voice_io import SpeechToText, TextToSpeech
+from voice_io import SpeechToText, SttBackend, TextToSpeech, TtsBackend
 
 
 class _TtsBackend:
@@ -59,3 +59,26 @@ def test_custom_speech_backends_work_without_default_model_weights() -> None:
 
     assert result.text == "samples=4000"
     assert result.num_tokens == 1
+
+
+def test_backend_instances_and_voices() -> None:
+    """Verify backend protocol compliance and TTS voices configuration."""
+    # 1. Instances conform to backend protocols
+    assert isinstance(_TtsBackend(), TtsBackend)
+    assert isinstance(_SttBackend(), SttBackend)
+
+    # 2. TTS backend voices configuration
+    tts = TextToSpeech(backend=_TtsBackend(), normalize=False, retries=0)
+    assert tts.backend.voices == ("test",)
+
+    # 3. Empty input handling
+    empty1 = tts("")  # no content
+    empty2 = tts("   ")  # only whitespace
+    # Both should produce empty float32 arrays
+    assert isinstance(empty1, np.ndarray)
+    assert empty1.dtype == np.float32
+    assert empty1.size == 0
+
+    assert isinstance(empty2, np.ndarray)
+    assert empty2.dtype == np.float32
+    assert empty2.size == 0
