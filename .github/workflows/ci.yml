@@ -23,11 +23,20 @@ jobs:
       - name: Install project and development dependencies
         run: uv sync --locked --group dev
 
-      - name: Run source-only tests
-        run: uv run --locked python -m pytest -q tests/test_source_only.py
+      - name: Lint and type-check
+        run: |
+          uv run --locked ruff check voice_io tests
+          uv run --locked ruff format --check voice_io tests
+          uv run --locked mypy voice_io
 
-      - name: Lint
-        run: uv run --locked ruff check voice_io tests
+      - name: Run hermetic test suite
+        run: |
+          uv run --locked python -m pytest -q \
+            tests/test_source_only.py \
+            tests/test_audio_and_cli.py \
+            tests/test_normalizer_and_lexicon.py \
+            tests/test_sdk_edge_cases.py \
+            -k "not test_runtime_local_int8_backend_helpers_and_wav_roundtrip and not test_tts_weights_empty_inputs_tokens_cancel_save_and_async"
 
       - name: Build distributions
         run: uv build

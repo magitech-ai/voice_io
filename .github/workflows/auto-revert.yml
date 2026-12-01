@@ -1,0 +1,81 @@
+name: Auto revert (dry run)
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit SHA to revert (verification only)"
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-revert:
+    name: Open revert PR
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    environment: auto-revert
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Resolve target commit
+        id: target
+        run: |
+          set -euo pipefail
+          SHA="${{ github.event.workflow_run.head_sha }}"
+          if [ -z "$SHA" ]; then
+            SHA="${{ github.event.inputs.commit }}"
+          fi
+          if [ -z "$SHA" ]; then
+            echo "No target commit resolved." >&2
+            exit 2
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Skip reverts and duplicates
+        id: guard
+        run: |
+          set -euo pipefail
+          MSG=$(git log -1 --format=%s "${{ steps.target.outputs.sha }}")
+          OPEN=$(gh pr list -R "$GITHUB_REPOSITORY" --label auto-revert --state open --json number --jq length)
+          if [[ "$MSG" == Revert* ]] || [ "$OPEN" -gt 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create revert branch and PR
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.REVERT_TOKEN }}
+          REVERT_TOKEN: ${{ secrets.REVERT_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${REVERT_TOKEN}" ]; then
+            echo "REVERT_TOKEN is not set." >&2
+            exit 2
+          fi
+          SHA="${{ steps.target.outputs.sha }}"
+          BRANCH="auto-revert/${SHA:0:8}"
+          git config user.name "home-swe-home auto-revert"
+          git config user.email "auto-revert@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git revert --no-edit "$SHA"
+          git config --local --unset-all 'http.https://github.com/.extraheader' || true
+          git remote set-url origin \
+            "https://x-access-token:${REVERT_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -u origin "$BRANCH"
+          BODY=$(printf "Automatically opened because CI failed on main.\n\n- Target: \`%s\`\n- Trigger: \`%s\`\n- This PR is **not** auto-merged. A human must review the revert and decide.\n" "$SHA" "${{ github.event_name }}")
+          gh pr create -R "$GITHUB_REPOSITORY" \
+            --base main --head "$BRANCH" \
+            --label auto-revert \
+            --title "Revert ${SHA:0:8}" \
+            --body "$BODY"

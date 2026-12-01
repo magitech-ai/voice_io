@@ -1,0 +1,10 @@
+# Dark software factory enrollment for magitech-ai/voice_io (Shadow Mode)
+slug = "magitech-ai/voice_io"
+enabled = true
+shadow_mode = true
+auto_merge_enabled = false
+max_open_proposals = 3
+max_goal_rounds = 15
+max_review_cycles = 3
+protected_paths = [".github/workflows/**", "pyproject.toml#version"]
+ci_required_checks = ["Source-only tests, lint, and build"]
