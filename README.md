@@ -2,15 +2,15 @@
   <picture>
     <source
       media="(prefers-color-scheme: dark)"
-      srcset="https://raw.githubusercontent.com/magitech-ai/.github/main/brand/collateral/readme-banner-dark.svg"
+      srcset="https://raw.githubusercontent.com/magitech-ai/.github/5c3ba9b82028cf591a1e73b0b4e9242dc092a86c/brand/collateral/readme-banner-dark.svg"
     />
     <source
       media="(prefers-color-scheme: light)"
-      srcset="https://raw.githubusercontent.com/magitech-ai/.github/main/brand/collateral/readme-banner-light.svg"
+      srcset="https://raw.githubusercontent.com/magitech-ai/.github/5c3ba9b82028cf591a1e73b0b4e9242dc092a86c/brand/collateral/readme-banner-light.svg"
     />
     <img
       alt="Magitech"
-      src="https://raw.githubusercontent.com/magitech-ai/.github/main/brand/collateral/readme-banner-light.svg"
+      src="https://raw.githubusercontent.com/magitech-ai/.github/5c3ba9b82028cf591a1e73b0b4e9242dc092a86c/brand/collateral/readme-banner-light.svg"
       width="100%"
     />
   </picture>
