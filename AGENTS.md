@@ -17,3 +17,17 @@ uv run --locked ruff format --check voice_io tests
 uv run --locked mypy voice_io
 uv run --locked python -m pytest -q tests/test_source_only.py tests/test_audio_and_cli.py
 ```
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in this repo's GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` + `docs/adr/` at root). See `docs/agents/domain.md`.
